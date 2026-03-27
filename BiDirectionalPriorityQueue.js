@@ -31,6 +31,19 @@ class BiDirectionalPriorityQueue {
     this._updateIndicesAfterEnqueue(this._data.length - 1);
     return this;
   }
+
+  peek(mode) {
+    if (this.isEmpty) return undefined;
+
+    switch (mode) {
+      case 'highest': return this._data[this._maxPriorityIdx].item;
+      case 'lowest':  return this._data[this._minPriorityIdx].item;
+      case 'oldest':  return this._data[0].item;
+      case 'newest':  return this._data[this._data.length - 1].item;
+      default:
+        throw new Error(`peek: unknown mode "${mode}". Use: highest | lowest | oldest | newest`);
+    }
+  }
 }
 
 module.exports = BiDirectionalPriorityQueue;
