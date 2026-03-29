@@ -48,6 +48,52 @@ section('peek – oldest / newest');
   assert(pq.size === 3,                   'peek does not remove elements');
 }
 
+section('dequeue – highest');
+{
+  const pq = new BiDirectionalPriorityQueue();
+  pq.enqueue('A', 3).enqueue('B', 9).enqueue('C', 1).enqueue('D', 7);
+
+  assert(pq.dequeue('highest') === 'B',   'dequeue highest → B (9)');
+  assert(pq.dequeue('highest') === 'D',   'dequeue highest → D (7)');
+  assert(pq.dequeue('highest') === 'A',   'dequeue highest → A (3)');
+  assert(pq.dequeue('highest') === 'C',   'dequeue highest → C (1)');
+  assert(pq.isEmpty,                      'queue empty after dequeuing all');
+}
+
+section('dequeue – lowest');
+{
+  const pq = new BiDirectionalPriorityQueue();
+  pq.enqueue('A', 3).enqueue('B', 9).enqueue('C', 1).enqueue('D', 7);
+
+  assert(pq.dequeue('lowest') === 'C',    'dequeue lowest → C (1)');
+  assert(pq.dequeue('lowest') === 'A',    'dequeue lowest → A (3)');
+  assert(pq.dequeue('lowest') === 'D',    'dequeue lowest → D (7)');
+  assert(pq.dequeue('lowest') === 'B',    'dequeue lowest → B (9)');
+  assert(pq.isEmpty,                      'queue empty after dequeuing all');
+}
+
+section('dequeue – oldest (FIFO)');
+{
+  const pq = new BiDirectionalPriorityQueue();
+  pq.enqueue('first', 5).enqueue('second', 1).enqueue('third', 9);
+
+  assert(pq.dequeue('oldest') === 'first',   'FIFO: first out = first in');
+  assert(pq.dequeue('oldest') === 'second',  'FIFO: second out = second in');
+  assert(pq.dequeue('oldest') === 'third',   'FIFO: third out = third in');
+  assert(pq.isEmpty,                         'queue empty');
+}
+
+section('dequeue – newest (LIFO)');
+{
+  const pq = new BiDirectionalPriorityQueue();
+  pq.enqueue('first', 5).enqueue('second', 1).enqueue('third', 9);
+
+  assert(pq.dequeue('newest') === 'third',   'LIFO: first out = last in');
+  assert(pq.dequeue('newest') === 'second',  'LIFO: second out = second-to-last');
+  assert(pq.dequeue('newest') === 'first',   'LIFO: last out = first in');
+  assert(pq.isEmpty,                         'queue empty');
+}
+
 console.log(`\n${'═'.repeat(55)}`);
 console.log(`  Results: ${passed} passed, ${failed} failed`);
 if (failed === 0) console.log('  All tests passed! 🎉');
