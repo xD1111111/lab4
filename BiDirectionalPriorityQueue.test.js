@@ -28,6 +28,26 @@ section('enqueue / isEmpty / size');
   assert(pq.size === 4,     'size 4 after 4 enqueues');
 }
 
+section('peek – highest / lowest');
+{
+  const pq = new BiDirectionalPriorityQueue();
+  pq.enqueue('low', 1).enqueue('mid', 5).enqueue('high', 9).enqueue('vlow', 0);
+
+  assert(pq.peek('highest') === 'high',   'peek highest returns "high" (priority 9)');
+  assert(pq.peek('lowest')  === 'vlow',   'peek lowest  returns "vlow" (priority 0)');
+  assert(pq.size === 4,                   'peek does not remove elements');
+}
+
+section('peek – oldest / newest');
+{
+  const pq = new BiDirectionalPriorityQueue();
+  pq.enqueue('first', 7).enqueue('second', 3).enqueue('third', 5);
+
+  assert(pq.peek('oldest') === 'first',   'peek oldest  returns first inserted');
+  assert(pq.peek('newest') === 'third',   'peek newest  returns last inserted');
+  assert(pq.size === 3,                   'peek does not remove elements');
+}
+
 console.log(`\n${'═'.repeat(55)}`);
 console.log(`  Results: ${passed} passed, ${failed} failed`);
 if (failed === 0) console.log('  All tests passed! 🎉');
