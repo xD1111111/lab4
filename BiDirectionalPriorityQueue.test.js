@@ -94,6 +94,61 @@ section('dequeue – newest (LIFO)');
   assert(pq.isEmpty,                         'queue empty');
 }
 
+section('index pointer integrity after mixed operations');
+{
+  const pq = new BiDirectionalPriorityQueue();
+  pq.enqueue('A', 10).enqueue('B', 3).enqueue('C', 7).enqueue('D', 1).enqueue('E', 15);
+
+  pq.dequeue('highest');
+  assert(pq.peek('highest') === 'A',   'after removing E(15), highest is A(10)');
+
+  pq.dequeue('oldest');
+  assert(pq.peek('highest') === 'C',   'after removing A(10), highest is C(7)');
+  assert(pq.peek('lowest')  === 'D',   'lowest is still D(1)');
+  assert(pq.peek('oldest')  === 'B',   'oldest is now B');
+  assert(pq.peek('newest')  === 'D',   'newest is D (last remaining inserted)');
+}
+
+section('edge cases');
+{
+  const pq = new BiDirectionalPriorityQueue();
+  assert(pq.dequeue('highest') === undefined, 'dequeue on empty → undefined');
+  assert(pq.peek('lowest')     === undefined, 'peek on empty → undefined');
+
+  pq.enqueue('only', 42);
+  assert(pq.peek('highest') === 'only',   'single element: peek highest');
+  assert(pq.peek('lowest')  === 'only',   'single element: peek lowest');
+  assert(pq.peek('oldest')  === 'only',   'single element: peek oldest');
+  assert(pq.peek('newest')  === 'only',   'single element: peek newest');
+  pq.dequeue('highest');
+  assert(pq.isEmpty,                       'single element removed → empty');
+
+  try {
+    pq.enqueue('x', 1);
+    pq.peek('unknown');
+    assert(false, 'should have thrown on bad mode');
+  } catch (e) {
+    assert(true, 'throws on unknown peek mode');
+  }
+
+  try {
+    pq.dequeue('unknown');
+    assert(false, 'should have thrown on bad mode');
+  } catch (e) {
+    assert(true, 'throws on unknown dequeue mode');
+  }
+}
+
+section('equal priorities');
+{
+  const pq = new BiDirectionalPriorityQueue();
+  pq.enqueue('X', 5).enqueue('Y', 5).enqueue('Z', 5);
+
+  const h = pq.dequeue('highest');
+  assert(['X','Y','Z'].includes(h), `dequeue highest with equal priorities returns a valid item (got "${h}")`);
+  assert(pq.size === 2,             'size decremented');
+}
+
 console.log(`\n${'═'.repeat(55)}`);
 console.log(`  Results: ${passed} passed, ${failed} failed`);
 if (failed === 0) console.log('  All tests passed! 🎉');
